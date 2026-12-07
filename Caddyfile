@@ -1,0 +1,23 @@
+{
+	admin off
+	auto_https off
+	servers {
+		protocols h1 h2c
+	}
+}
+:{$PORT:8080} {
+	@ws path /sapata /sapata/* /jinx /jinx/*
+	reverse_proxy @ws 127.0.0.1:10001 {
+		flush_interval -1
+	}
+	@xhttp path /sapata-x /sapata-x/* /jinx-x /jinx-x/*
+	reverse_proxy @xhttp h2c://127.0.0.1:10002 {
+		flush_interval -1
+		transport http {
+			versions h2c
+		}
+	}
+	@sub path /sub/* /json/* /clash/*
+	reverse_proxy @sub 127.0.0.1:2096
+	reverse_proxy 127.0.0.1:2053
+}
